@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Navigation from '@/components/layout/Navigation'
+import LegalAgreement from '@/components/auth/LegalAgreement'
 
 type Mode = 'signin' | 'signup' | 'reset'
 
@@ -228,6 +229,10 @@ export default function LoginPage() {
               >
                 {loading ? '...' : mode === 'signin' ? 'SIGN IN' : mode === 'signup' ? 'CREATE ACCOUNT' : 'SEND RESET LINK'}
               </button>
+
+              {mode !== 'reset' && (
+                <LegalAgreement action={mode === 'signup' ? 'signing up' : 'continuing'} />
+              )}
 
               {mode === 'signin' && (
                 <button

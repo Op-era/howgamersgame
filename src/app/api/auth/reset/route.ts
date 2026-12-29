@@ -43,8 +43,9 @@ export async function POST(req: Request) {
 
   try {
     await sendPasswordResetEmail(email, `${APP_URL()}/auth/reset?token=${token.raw}`)
-  } catch (mailErr: any) {
-    return NextResponse.json({ error: "Email failed: " + mailErr.message }, { status: 500 })
+  } catch (mailErr: unknown) {
+    const message = mailErr instanceof Error ? mailErr.message : "unknown error"
+    return NextResponse.json({ error: "Email failed: " + message }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true })

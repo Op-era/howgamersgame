@@ -27,7 +27,7 @@ export function getPool(): Pool {
 }
 
 /** One-off query helper. */
-export async function query<T = unknown>(text: string, params?: unknown[]) {
+export async function query(text: string, params?: unknown[]) {
   const p = getPool()
   return p.query(text, params as never[])
 }

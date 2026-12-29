@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'About — HowGamersGame',
-  description: 'HowGamersGame is a free arcade game platform with a real coin economy. Play classics, earn coins, and compete on leaderboards.',
+  description: 'HowGamersGame is a free arcade game platform with a coin economy. Play classics, buy coins, and spend them on in-game boosts.',
 }
 
 export default function AboutPage() {
@@ -15,7 +15,7 @@ export default function AboutPage() {
 
         <div style={{ marginBottom: 40 }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.2em', marginBottom: 8 }}>
-            // ABOUT
+            {"// ABOUT"}
           </div>
           <h1 style={{
             fontSize: 32,
@@ -34,7 +34,7 @@ export default function AboutPage() {
 
         <section style={{ marginBottom: 40 }}>
           <h2 style={{ color: 'var(--accent-green)', fontSize: 14, letterSpacing: '0.15em', marginBottom: 16 }}>
-            // WHAT WE ARE
+            {"// WHAT WE ARE"}
           </h2>
           <p style={{ color: 'var(--text-primary)', lineHeight: 1.8, fontSize: 14, margin: '0 0 16px' }}>
             HowGamersGame is a free-to-play arcade platform built for players who grew up on joysticks and cartridges.
@@ -42,20 +42,21 @@ export default function AboutPage() {
             arcade challenges — all playable directly in your browser without downloads or installs.
           </p>
           <p style={{ color: 'var(--text-primary)', lineHeight: 1.8, fontSize: 14, margin: 0 }}>
-            Our platform is designed around a real coin economy. Play games to earn coins, then spend them on boosts,
-            power-ups, and premium features across any game in the library. No pay-to-win — just play-to-earn.
+            Our platform is designed around a real coin economy. Games are free to play. Coins come only from
+            Stripe purchases and promotional grants — never from playing. Spend coins on boosts, power-ups, and
+            premium features across any game in the library.
           </p>
         </section>
 
         <section style={{ marginBottom: 40 }}>
           <h2 style={{ color: 'var(--accent-green)', fontSize: 14, letterSpacing: '0.15em', marginBottom: 16 }}>
-            // THE COIN ECONOMY
+            {"// THE COIN ECONOMY"}
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
             {[
               { icon: '🎮', title: 'PLAY', desc: 'Play any game free, any time, no account required.' },
-              { icon: '⬡', title: 'EARN', desc: 'Win coins by scoring well, hitting leaderboards, and completing challenges.' },
-              { icon: '⚡', title: 'SPEND', desc: 'Use coins on in-game boosts, cosmetics, and early-access games.' },
+              { icon: '⬡', title: 'GET COINS', desc: 'Buy coins in the store with Stripe, or receive them from a promotional grant.' },
+              { icon: '⚡', title: 'SPEND', desc: 'Use coins on in-game boosts, cosmetics, and extra lives. Playing does not award coins.' },
             ].map(({ icon, title, desc }) => (
               <div key={title} style={{
                 background: 'var(--bg-secondary)',
@@ -73,7 +74,7 @@ export default function AboutPage() {
 
         <section style={{ marginBottom: 40 }}>
           <h2 style={{ color: 'var(--accent-green)', fontSize: 14, letterSpacing: '0.15em', marginBottom: 16 }}>
-            // GAME LIBRARY
+            {"// GAME LIBRARY"}
           </h2>
           <p style={{ color: 'var(--text-primary)', lineHeight: 1.8, fontSize: 14, margin: '0 0 16px' }}>
             Our library launches with handcrafted original games built specifically for this platform. Every game is
@@ -90,14 +91,14 @@ export default function AboutPage() {
 
         <section style={{ marginBottom: 40 }}>
           <h2 style={{ color: 'var(--accent-green)', fontSize: 14, letterSpacing: '0.15em', marginBottom: 16 }}>
-            // FOR DEVELOPERS
+            {"// FOR DEVELOPERS"}
           </h2>
           <p style={{ color: 'var(--text-primary)', lineHeight: 1.8, fontSize: 14, margin: '0 0 16px' }}>
             HowGamersGame is also an open platform for independent game developers. If you&apos;ve built a browser-based
             game and want it featured alongside an engaged gaming audience, apply through our developer program.
             We handle hosting, distribution, and the coin economy integration — you keep creative control.
           </p>
-          <Link href="/developer" style={{
+          <Link href="/developers/signup" style={{
             display: 'inline-block',
             background: 'transparent',
             border: '1px solid var(--accent-green)',
@@ -112,33 +113,9 @@ export default function AboutPage() {
           </Link>
         </section>
 
-        <section style={{ marginBottom: 40 }}>
-          <h2 style={{ color: 'var(--accent-green)', fontSize: 14, letterSpacing: '0.15em', marginBottom: 16 }}>
-            // SUBSCRIPTION PASSES
-          </h2>
-          <p style={{ color: 'var(--text-primary)', lineHeight: 1.8, fontSize: 14, margin: '0 0 16px' }}>
-            All games are free to play. Players who want early access to new titles, bonus coin multipliers,
-            and ad-free sessions can subscribe to one of our Gamer Passes. Passes are billed monthly and
-            can be cancelled at any time.
-          </p>
-          <Link href="/subscribe" style={{
-            display: 'inline-block',
-            background: 'transparent',
-            border: '1px solid var(--accent-gold)',
-            color: 'var(--accent-gold)',
-            padding: '10px 24px',
-            fontSize: 12,
-            letterSpacing: '0.15em',
-            borderRadius: 4,
-            textDecoration: 'none',
-          }}>
-            VIEW PASSES
-          </Link>
-        </section>
-
         <section>
           <h2 style={{ color: 'var(--accent-green)', fontSize: 14, letterSpacing: '0.15em', marginBottom: 16 }}>
-            // CONTACT
+            {"// CONTACT"}
           </h2>
           <p style={{ color: 'var(--text-primary)', lineHeight: 1.8, fontSize: 14, margin: '0 0 16px' }}>
             Questions, partnership inquiries, or feedback? We read every message.

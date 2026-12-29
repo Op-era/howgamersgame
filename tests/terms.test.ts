@@ -82,6 +82,6 @@ test('route and store page enforce the terms', () => {
   assert.match(route, /termsAcceptedAt: terms\.acceptedAt/)
   const store = readFileSync(new URL('../src/app/store/page.tsx', import.meta.url), 'utf8')
   assert.match(store, /type="checkbox"/)
-  assert.match(store, /disabled=\{!!loading \|\| !acceptedTerms\}/)
+  assert.match(store, /disabled=\{!!loading \|\| !acceptedTerms \|\| !user\}/)
   assert.match(store, /acceptedTerms: true, termsVersion: COIN_TERMS_VERSION/)
 })

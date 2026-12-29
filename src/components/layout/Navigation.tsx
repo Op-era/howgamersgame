@@ -77,7 +77,7 @@ export default function Navigation() {
                 </span>
               </span>
             </Link>
-            <Link href="/developer" style={{ color: 'var(--text-muted)', fontSize: 13, textDecoration: 'none' }}>
+            <Link href="/developers/dashboard" style={{ color: 'var(--text-muted)', fontSize: 13, textDecoration: 'none' }}>
               DEV
             </Link>
             <Link href="/profile" style={{ color: 'var(--accent-green)', fontSize: 13, textDecoration: 'none' }}>
@@ -100,9 +100,6 @@ export default function Navigation() {
           </>
         ) : (
           <>
-            <Link href="/subscribe" style={{ color: 'var(--accent-green)', fontSize: 13, textDecoration: 'none', letterSpacing: '0.05em' }}>
-              PASSES
-            </Link>
             <Link href="/store" style={{ color: 'var(--accent-gold)', fontSize: 13, textDecoration: 'none' }}>
               GET COINS
             </Link>

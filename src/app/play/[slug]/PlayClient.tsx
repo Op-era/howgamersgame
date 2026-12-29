@@ -214,7 +214,7 @@ export default function PlayClient({ game, userId, initialCoins }: PlayClientPro
 
 /* Cartridge intro animation — shows the cartridge dropping into the slot */
 function CartridgeIntroAnimation({
-  game, blankCartridge, coverArt,
+  game, coverArt,
 }: { game: Game; blankCartridge: string; coverArt: string | null }) {
   return (
     <div style={{

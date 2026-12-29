@@ -9,7 +9,7 @@ interface TVScreenProps {
   onGameLoad?: () => void
 }
 
-export default function TVScreen({ game, isOn, onGameLoad }: TVScreenProps) {
+export default function TVScreen({ game, isOn }: TVScreenProps) {
   const screenRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

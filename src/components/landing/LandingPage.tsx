@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
+import LegalAgreement from '@/components/auth/LegalAgreement'
 
 export default function LandingPage() {
   const router = useRouter()
@@ -268,6 +269,7 @@ export default function LandingPage() {
           >
             {loading ? 'POWERING ON...' : mode === 'signup' ? '▶ START PLAYING' : '▶ LOG IN'}
           </button>
+          {mode === 'signup' && <LegalAgreement action="signing up" />}
         </form>
 
         <div style={{ marginTop: 20, textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
