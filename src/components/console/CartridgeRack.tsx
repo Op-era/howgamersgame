@@ -135,6 +135,7 @@ export default function CartridgeRack({
         aria-label="Previous cartridge"
         onClick={() => go(-1)}
         className="cartridge-carousel-arrow"
+        style={{ position: 'relative', zIndex: 20 }}
       >
         ▲
       </button>
@@ -153,17 +154,18 @@ export default function CartridgeRack({
         style={{
           position: 'relative',
           width: '100%',
-          height: 'min(62vh, 460px)',
+          height: 'min(62vh, 480px)',
           outline: 'none',
+          overflow: 'hidden',
         }}
       >
         {items.map((item, index) => {
           const offset = wrappedOffset(index, activeIndex, count)
-          if (Math.abs(offset) > 2) return null
+          if (Math.abs(offset) > 1) return null
           const selected = index === activeIndex
-          const translateY = offset * (reducedMotion ? 92 : 108)
-          const scale = selected ? 1 : Math.abs(offset) === 1 ? 0.74 : 0.56
-          const opacity = selected ? 1 : Math.abs(offset) === 1 ? 0.48 : 0.22
+          const translateY = offset * (reducedMotion ? 148 : 158)
+          const scale = selected ? 1 : 0.78
+          const opacity = selected ? 1 : 0.5
 
           return (
             <div
@@ -203,6 +205,7 @@ export default function CartridgeRack({
         aria-label="Next cartridge"
         onClick={() => go(1)}
         className="cartridge-carousel-arrow"
+        style={{ position: 'relative', zIndex: 20 }}
       >
         ▼
       </button>

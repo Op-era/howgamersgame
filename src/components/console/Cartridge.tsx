@@ -21,7 +21,7 @@ function isLocalArt(src: string): boolean {
 
 export default function Cartridge({ item, isActive, isInserting = false, compact = false }: CartridgeProps) {
   const src = artSrc(item)
-  const width = compact ? 92 : isActive ? 168 : 118
+  const width = compact ? 100 : isActive ? 132 : 118
   const title = item.kind === 'blank' ? 'YOUR GAME HERE' : item.title
 
   return (
@@ -109,22 +109,24 @@ export default function Cartridge({ item, isActive, isInserting = false, compact
         )}
       </div>
 
-      <div
-        style={{
-          marginTop: 8,
-          fontSize: compact ? 9 : 11,
-          letterSpacing: '0.08em',
-          textAlign: 'center',
-          color: isActive ? 'var(--accent-green)' : 'var(--text-muted)',
-          fontWeight: isActive ? 'bold' : 'normal',
-          maxWidth: '100%',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {item.kind === 'blank' ? 'SUBMIT A GAME' : item.title.toUpperCase()}
-      </div>
+      {!compact && (
+        <div
+          style={{
+            marginTop: 8,
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            textAlign: 'center',
+            color: isActive ? 'var(--accent-green)' : 'var(--text-muted)',
+            fontWeight: isActive ? 'bold' : 'normal',
+            maxWidth: '100%',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {item.kind === 'blank' ? 'SUBMIT A GAME' : item.title.toUpperCase()}
+        </div>
+      )}
     </div>
   )
 }

@@ -156,6 +156,8 @@ html, body {
   outline: none;
 }
 .cartridge-carousel-play {
+  position: relative;
+  z-index: 20;
   padding: 12px 28px;
   font-size: 13px;
   font-weight: bold;
