@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import LegalAgreement from '@/components/auth/LegalAgreement'
+import LandingCartridgePicker from '@/components/landing/LandingCartridgePicker'
+import type { CarouselItem } from '@/lib/games/fallback'
 
-export default function LandingPage() {
+export default function LandingPage({ items }: { items: CarouselItem[] }) {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [callsign, setCallsign] = useState('')
@@ -117,6 +119,9 @@ export default function LandingPage() {
           priority
         />
       </div>
+
+      {/* Public cartridge picker — /console still requires a player sign-in */}
+      <LandingCartridgePicker items={items} />
 
       {/* Signup form */}
       <div style={{

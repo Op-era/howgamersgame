@@ -1,164 +1,238 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
-import type { Game } from '@/types/game'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  indexAfterKey,
+  indexAfterSwipe,
+  indexAfterWheel,
+  isActivateKey,
+  stepIndex,
+  wrappedOffset,
+} from '@/lib/carousel/navigation'
+import type { CarouselItem } from '@/lib/games/fallback'
 import Cartridge from './Cartridge'
 
 interface CartridgeRackProps {
-  games: Game[]
+  items: CarouselItem[]
   activeIndex: number
   onActiveChange: (index: number) => void
-  onGameLaunch: (game: Game) => void
+  onActivate: (item: CarouselItem) => void
+  autoFocus?: boolean
+}
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  return reduced
 }
 
 export default function CartridgeRack({
-  games,
+  items,
   activeIndex,
   onActiveChange,
-  onGameLaunch,
+  onActivate,
+  autoFocus = false,
 }: CartridgeRackProps) {
-  const [insertingIndex, setInsertingIndex] = useState<number | null>(null)
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const ITEM_HEIGHT = 80
+  const listId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const wheelLock = useRef(false)
+  const touchStartY = useRef<number | null>(null)
+  const reducedMotion = usePrefersReducedMotion()
+  const count = items.length
+  const activeItem = count > 0 ? items[activeIndex] : null
 
-  /* Scroll-driven active index */
-  const onScroll = useCallback(() => {
-    const el = scrollRef.current
-    if (!el) return
-    const idx = Math.round(el.scrollTop / ITEM_HEIGHT)
-    const clamped = Math.max(0, Math.min(idx, games.length - 1))
-    onActiveChange(clamped)
-  }, [games.length, onActiveChange])
+  const go = useCallback(
+    (delta: number) => {
+      if (count === 0) return
+      onActiveChange(stepIndex(activeIndex, delta, count, true))
+    },
+    [activeIndex, count, onActiveChange]
+  )
+
+  const activate = useCallback(() => {
+    if (activeItem) onActivate(activeItem)
+  }, [activeItem, onActivate])
 
   useEffect(() => {
-    const el = scrollRef.current
+    const el = rootRef.current
     if (!el) return
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => el.removeEventListener('scroll', onScroll)
-  }, [onScroll])
 
-  /* Snap active item into view when changed externally */
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    const targetScroll = activeIndex * ITEM_HEIGHT
-    if (Math.abs(el.scrollTop - targetScroll) > 4) {
-      el.scrollTo({ top: targetScroll, behavior: 'smooth' })
+    function onWheel(e: WheelEvent) {
+      if (count <= 1) return
+      e.preventDefault()
+      if (wheelLock.current) return
+      const next = indexAfterWheel(activeIndex, e.deltaY, count)
+      if (next === activeIndex) return
+      wheelLock.current = true
+      onActiveChange(next)
+      window.setTimeout(() => {
+        wheelLock.current = false
+      }, reducedMotion ? 80 : 220)
     }
-  }, [activeIndex])
 
-  function handleCartridgeClick(game: Game, index: number) {
-    if (index !== activeIndex) return
-    setInsertingIndex(index)
-    setTimeout(() => {
-      setInsertingIndex(null)
-      onGameLaunch(game)
-    }, 750)
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [activeIndex, count, onActiveChange, reducedMotion])
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    const next = indexAfterKey(activeIndex, e.key, count)
+    if (next !== null) {
+      e.preventDefault()
+      onActiveChange(next)
+      return
+    }
+    if (isActivateKey(e.key)) {
+      e.preventDefault()
+      activate()
+    }
   }
 
-  return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      width: 172,
-      flexShrink: 0,
-      position: 'relative',
-    }}>
-      {/* Rack header */}
-      <div style={{
-        padding: '8px 10px',
-        fontSize: 9,
-        color: 'var(--accent-green)',
-        letterSpacing: '0.25em',
-        borderBottom: '1px solid #1a1a3e',
-        textAlign: 'right',
-      }}>
-        GAMES
-      </div>
+  function onTouchStart(e: React.TouchEvent) {
+    touchStartY.current = e.touches[0]?.clientY ?? null
+  }
 
-      {/* Scroll container */}
+  function onTouchEnd(e: React.TouchEvent) {
+    if (touchStartY.current === null) return
+    const endY = e.changedTouches[0]?.clientY ?? touchStartY.current
+    const next = indexAfterSwipe(activeIndex, endY - touchStartY.current, count)
+    touchStartY.current = null
+    if (next !== activeIndex) onActiveChange(next)
+  }
+
+  if (count === 0) {
+    return (
+      <div style={{ color: 'var(--text-muted)', fontSize: 14, textAlign: 'center', padding: 24 }}>
+        No games available yet. Check back soon.
+      </div>
+    )
+  }
+
+  const motion = reducedMotion ? 'none' : 'transform 0.28s ease, opacity 0.28s ease, filter 0.28s ease'
+
+  return (
+    <div
+      ref={rootRef}
+      className="cartridge-carousel"
+      style={{
+        width: '100%',
+        maxWidth: 420,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 12,
+        userSelect: 'none',
+        touchAction: 'none',
+      }}
+    >
+      <button
+        type="button"
+        aria-label="Previous cartridge"
+        onClick={() => go(-1)}
+        className="cartridge-carousel-arrow"
+      >
+        ▲
+      </button>
+
       <div
-        ref={scrollRef}
+        id={listId}
+        role="listbox"
+        aria-label="Game cartridges"
+        aria-orientation="vertical"
+        aria-activedescendant={`${listId}-opt-${activeIndex}`}
+        tabIndex={0}
+        autoFocus={autoFocus}
+        onKeyDown={onKeyDown}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
         style={{
-          overflowY: games.length > 4 ? 'scroll' : 'hidden',
-          height: Math.min(games.length, 5) * ITEM_HEIGHT,
-          scrollSnapType: 'y mandatory',
-          paddingTop: 8,
-          paddingBottom: 8,
-          scrollbarWidth: 'none',
+          position: 'relative',
+          width: '100%',
+          height: 'min(62vh, 460px)',
+          outline: 'none',
         }}
       >
-        {/* Spacers for snap centering */}
-        <div style={{ height: 0 }} />
+        {items.map((item, index) => {
+          const offset = wrappedOffset(index, activeIndex, count)
+          if (Math.abs(offset) > 2) return null
+          const selected = index === activeIndex
+          const translateY = offset * (reducedMotion ? 92 : 108)
+          const scale = selected ? 1 : Math.abs(offset) === 1 ? 0.74 : 0.56
+          const opacity = selected ? 1 : Math.abs(offset) === 1 ? 0.48 : 0.22
 
-        {games.map((game, i) => (
-          <div
-            key={game.id}
-            style={{
-              height: ITEM_HEIGHT,
-              display: 'flex',
-              alignItems: 'center',
-              scrollSnapAlign: 'start',
-              paddingRight: 0,
-            }}
-          >
-            <Cartridge
-              game={game}
-              isActive={i === activeIndex}
-              isInserting={insertingIndex === i}
-              onClick={() => handleCartridgeClick(game, i)}
-              index={i}
-            />
-          </div>
-        ))}
-
-        <div style={{ height: 0 }} />
+          return (
+            <div
+              key={item.id}
+              id={`${listId}-opt-${index}`}
+              role="option"
+              aria-selected={selected}
+              aria-label={
+                item.kind === 'blank'
+                  ? 'Blank cartridge, your game here, submit a game'
+                  : item.title
+              }
+              onClick={() => {
+                if (selected) activate()
+                else onActiveChange(index)
+              }}
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                transform: `translate(-50%, -50%) translateY(${translateY}px) scale(${scale})`,
+                opacity,
+                zIndex: 10 - Math.abs(offset),
+                cursor: 'pointer',
+                transition: motion,
+                filter: selected ? 'none' : 'saturate(0.7)',
+              }}
+            >
+              <Cartridge item={item} isActive={selected} compact={!selected} />
+            </div>
+          )
+        })}
       </div>
 
-      {/* Scroll hint arrows */}
-      {games.length > 1 && (
-        <>
-          <button
-            onClick={() => onActiveChange(Math.max(0, activeIndex - 1))}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: activeIndex > 0 ? 'var(--accent-green)' : '#222',
-              fontSize: 16,
-              cursor: activeIndex > 0 ? 'pointer' : 'default',
-              padding: 4,
-              textAlign: 'center',
-            }}
-          >
-            ▲
-          </button>
-          <button
-            onClick={() => onActiveChange(Math.min(games.length - 1, activeIndex + 1))}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: activeIndex < games.length - 1 ? 'var(--accent-green)' : '#222',
-              fontSize: 16,
-              cursor: activeIndex < games.length - 1 ? 'pointer' : 'default',
-              padding: 4,
-              textAlign: 'center',
-            }}
-          >
-            ▼
-          </button>
-        </>
-      )}
+      <button
+        type="button"
+        aria-label="Next cartridge"
+        onClick={() => go(1)}
+        className="cartridge-carousel-arrow"
+      >
+        ▼
+      </button>
 
-      {/* Rack frame decorations */}
-      <div style={{
-        position: 'absolute',
-        right: 0,
-        top: 32,
-        bottom: 0,
-        width: 4,
-        background: 'linear-gradient(to bottom, #1a1a3e, #0a0a1e)',
-        borderRadius: '0 2px 2px 0',
-      }} />
+      <button
+        type="button"
+        onClick={activate}
+        className="cartridge-carousel-play"
+      >
+        {activeItem?.kind === 'blank' ? '▶ SUBMIT GAME' : '▶ PLAY / INSERT'}
+      </button>
+
+      <div
+        aria-live="polite"
+        style={{
+          minHeight: 36,
+          textAlign: 'center',
+          fontSize: 12,
+          color: 'var(--text-muted)',
+          maxWidth: 320,
+        }}
+      >
+        {activeItem?.kind === 'blank'
+          ? 'YOUR GAME HERE — Submit a game'
+          : activeItem?.description || activeItem?.title}
+      </div>
+
+      <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.12em', textAlign: 'center' }}>
+        SCROLL · SWIPE · ARROWS · ENTER TO SELECT
+      </div>
     </div>
   )
 }

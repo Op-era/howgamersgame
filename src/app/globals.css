@@ -137,3 +137,58 @@ html, body {
   100% { transform: translateY(160px) rotate(0deg); opacity: 0; }
 }
 .cartridge-inserting { animation: insert-cartridge 0.7s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+/* Vertical cartridge carousel */
+.cartridge-carousel-arrow {
+  background: transparent;
+  border: 1px solid #1a1a3e;
+  color: var(--accent-green);
+  font-size: 18px;
+  width: 44px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.cartridge-carousel-arrow:hover,
+.cartridge-carousel-arrow:focus-visible {
+  border-color: var(--accent-green);
+  outline: none;
+}
+.cartridge-carousel-play {
+  padding: 12px 28px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.14em;
+  background: var(--accent-green);
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.cartridge-carousel-play:focus-visible,
+.cartridge-carousel [role="listbox"]:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .cartridge-carousel [role="listbox"] {
+    height: min(56vh, 400px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartridge-inserting,
+  .cartridge-active,
+  .cartridge-inactive,
+  .tv-power-on,
+  .screen-active,
+  .led-active {
+    animation: none !important;
+  }
+  .cartridge-carousel * {
+    transition: none !important;
+  }
+}
