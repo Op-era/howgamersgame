@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Game } from '@/types/game'
 import { gamePlayUrl } from '@/types/game'
+import { buildCarouselItems, toCatalogGame, type CarouselItem } from '@/lib/games/fallback'
 import TVScreen from './TVScreen'
 import ConsoleUnit from './ConsoleUnit'
 import CartridgeRack from './CartridgeRack'
@@ -21,7 +22,11 @@ export default function GameConsole({ games }: GameConsoleProps) {
   const [insertingGame, setInsertingGame] = useState<Game | null>(null)
   const prevIndexRef = useRef(-1)
 
-  const activeGame = games[activeIndex] ?? null
+  const items = buildCarouselItems(games.map(toCatalogGame))
+  const activeItem = items[activeIndex] ?? null
+  const activeGame = activeItem?.kind === 'game'
+    ? games.find((g) => g.slug === activeItem.slug) ?? null
+    : null
 
   /* Turn TV on when cartridge changes selection */
   useEffect(() => {
@@ -115,16 +120,23 @@ export default function GameConsole({ games }: GameConsoleProps) {
             </div>
 
             {/* Cartridge rack */}
-            {games.length > 0 ? (
+            {items.length > 0 ? (
               <CartridgeRack
-                games={games}
+                items={items}
                 activeIndex={activeIndex}
                 onActiveChange={setActiveIndex}
-                onGameLaunch={handleGameLaunch}
+                onActivate={(item: CarouselItem) => {
+                  if (item.kind === 'blank') {
+                    router.push('/developers/games/new')
+                    return
+                  }
+                  const game = games.find((g) => g.slug === item.slug)
+                  if (game) handleGameLaunch(game)
+                }}
               />
             ) : (
               <div style={{
-                width: 172,
+                width: 280,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',

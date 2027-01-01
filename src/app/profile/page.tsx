@@ -1,26 +1,50 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth/session'
+import { query } from '@/lib/db/pg'
 import Navigation from '@/components/layout/Navigation'
 import Link from 'next/link'
 
-export default async function ProfilePage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+export const dynamic = 'force-dynamic'
 
+type ProfileRow = {
+  coin_balance: number
+  total_coins_purchased: number
+}
+
+type TransactionRow = {
+  id: string
+  type: string
+  amount: number
+  description: string | null
+  created_at: string
+}
+
+export default async function ProfilePage() {
+  const user = await getSessionUser().catch(() => null)
   if (!user) redirect('/auth/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+  let profile: ProfileRow | undefined
+  let transactions: TransactionRow[] = []
+  try {
+    const p = await query(
+      'SELECT coin_balance, total_coins_purchased FROM profiles WHERE id = $1',
+      [user.id]
+    )
+    profile = p.rows[0] as ProfileRow | undefined
 
-  const { data: transactions } = await supabase
-    .from('coin_transactions')
-    .select('id, type, amount, description, created_at')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(20)
+    const t = await query(
+      `SELECT id, type, amount, description, created_at
+       FROM coin_transactions
+       WHERE user_id = $1
+       ORDER BY created_at DESC
+       LIMIT 20`,
+      [user.id]
+    )
+    transactions = t.rows as TransactionRow[]
+  } catch {
+    profile = undefined
+    transactions = []
+  }
 
   const balance = profile?.coin_balance ?? 0
   const totalPurchased = profile?.total_coins_purchased ?? 0
@@ -43,7 +67,7 @@ export default async function ProfilePage() {
           {[
             { label: 'COIN BALANCE', value: balance.toLocaleString() + ' ⬡', color: 'var(--accent-gold)' },
             { label: 'TOTAL PURCHASED', value: totalPurchased.toLocaleString() + ' ⬡', color: 'var(--accent-green)' },
-            { label: 'TRANSACTIONS', value: transactions?.length ?? 0, color: '#fff' },
+            { label: 'TRANSACTIONS', value: transactions.length, color: '#fff' },
           ].map(s => (
             <div key={s.label} style={{
               background: 'var(--console-body)',
@@ -82,7 +106,7 @@ export default async function ProfilePage() {
         </div>
 
         {/* Transaction history */}
-        {transactions && transactions.length > 0 && (
+        {transactions.length > 0 && (
           <div>
             <h2 style={{ fontSize: 14, letterSpacing: '0.15em', color: 'var(--text-muted)', marginBottom: 16 }}>
               TRANSACTION HISTORY
@@ -122,7 +146,7 @@ export default async function ProfilePage() {
           </div>
         )}
 
-        {transactions?.length === 0 && (
+        {transactions.length === 0 && (
           <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 32 }}>
             No transactions yet. <Link href="/store" style={{ color: 'var(--accent-green)' }}>Buy some coins!</Link>
           </div>

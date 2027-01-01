@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import Navigation from '@/components/layout/Navigation'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -26,15 +25,16 @@ function SuccessContent() {
     let timer: ReturnType<typeof setTimeout> | undefined
 
     async function loadBalance() {
-      const supabase = createClient()
-      const { data } = await supabase.auth.getUser()
-      if (!data.user || cancelled) return
-      const { data: p } = await supabase
-        .from('profiles')
-        .select('coin_balance')
-        .eq('id', data.user.id)
-        .single()
-      if (p && !cancelled) setBalance(p.coin_balance)
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' })
+        if (!res.ok || cancelled) return
+        const data = await res.json() as { user: { coin_balance?: number } | null }
+        if (data.user && typeof data.user.coin_balance === 'number' && !cancelled) {
+          setBalance(data.user.coin_balance)
+        }
+      } catch {
+        // Balance is optional on this page; purchase status still shows.
+      }
     }
 
     async function poll() {

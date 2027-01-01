@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: 'Terms of Service for HowGamersGame. Rules, rights, and responsibilities for using our platform.',
 }
 
-const LAST_UPDATED = 'October 4, 2026'
+const LAST_UPDATED = 'December 29, 2026'
 
 export default function TermsPage() {
   return (
@@ -18,7 +18,7 @@ export default function TermsPage() {
 
         <div style={{ marginBottom: 40 }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.2em', marginBottom: 8 }}>
-            // LEGAL
+            {"// LEGAL"}
           </div>
           <h1 style={{ fontSize: 28, fontWeight: 'bold', letterSpacing: '0.08em', color: 'var(--accent-green)', margin: '0 0 8px' }}>
             TERMS OF SERVICE
@@ -92,7 +92,7 @@ You are granted a limited, non-exclusive, non-transferable license to access and
           },
           {
             title: '9. THIRD-PARTY SERVICES',
-            body: `Our platform integrates third-party services including Supabase (database and authentication), Stripe (payments), and Google AdSense (advertising). Your use of these services is subject to their respective terms and privacy policies. We are not responsible for the practices or content of third-party services.`,
+            body: `Our platform integrates third-party services including Stripe (payments) and Google AdSense (advertising). Your use of these services is subject to their respective terms and privacy policies. We are not responsible for the practices or content of third-party services.`,
           },
           {
             title: '10. ADVERTISEMENTS',

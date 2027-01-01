@@ -4,8 +4,18 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
+import LegalAgreement from '@/components/auth/LegalAgreement'
+import LandingCartridgePicker from '@/components/landing/LandingCartridgePicker'
+import GoogleSignInButton, { GoogleSignInDivider } from '@/components/auth/GoogleSignInButton'
+import type { CarouselItem } from '@/lib/games/fallback'
 
-export default function LandingPage() {
+export default function LandingPage({
+  items,
+  googleEnabled = false,
+}: {
+  items: CarouselItem[]
+  googleEnabled?: boolean
+}) {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [callsign, setCallsign] = useState('')
@@ -117,6 +127,9 @@ export default function LandingPage() {
         />
       </div>
 
+      {/* Public cartridge picker — /console still requires a player sign-in */}
+      <LandingCartridgePicker items={items} />
+
       {/* Signup form */}
       <div style={{
         width: '100%',
@@ -168,6 +181,13 @@ export default function LandingPage() {
         }}>
           {mode === 'signup' ? 'Sign up free to enter the console room' : 'Sign in with your email and password to keep playing'}
         </p>
+
+        {googleEnabled && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 16 }}>
+            <GoogleSignInButton next="/console" />
+            <GoogleSignInDivider />
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -268,6 +288,7 @@ export default function LandingPage() {
           >
             {loading ? 'POWERING ON...' : mode === 'signup' ? '▶ START PLAYING' : '▶ LOG IN'}
           </button>
+          {mode === 'signup' && <LegalAgreement action="signing up" />}
         </form>
 
         <div style={{ marginTop: 20, textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>

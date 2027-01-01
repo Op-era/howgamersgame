@@ -18,8 +18,8 @@ export default function AdBanner({ position }: { position: AdPosition }) {
   useEffect(() => {
     if (!pubId || !slot) return
     try {
-      // @ts-ignore
-      ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+      const adsWindow = window as Window & { adsbygoogle?: unknown[] }
+      ;(adsWindow.adsbygoogle = adsWindow.adsbygoogle || []).push({})
     } catch {}
   }, [pubId, slot])
 

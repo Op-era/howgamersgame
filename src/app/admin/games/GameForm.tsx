@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import Link from 'next/link'
 import type { Game } from '@/types/game'
 
 interface GameFormProps {
@@ -41,7 +42,7 @@ export default function GameForm({ mode, game }: GameFormProps) {
     setForm(f => ({ ...f, [key]: value }))
   }
 
-  async function uploadAsset(file: File, path: string, onProgress?: (pct: number) => void) {
+  async function uploadAsset(file: File, path: string) {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('path', path)
@@ -165,9 +166,9 @@ export default function GameForm({ mode, game }: GameFormProps) {
             {mode === 'create' ? 'ADD NEW GAME' : `EDIT: ${game?.title}`}
           </h1>
         </div>
-        <a href="/admin/games" style={{ color: 'var(--text-muted)', fontSize: 12, textDecoration: 'none' }}>
+        <Link href="/admin/games" style={{ color: 'var(--text-muted)', fontSize: 12, textDecoration: 'none' }}>
           ← Back
-        </a>
+        </Link>
       </div>
 
       {error && (

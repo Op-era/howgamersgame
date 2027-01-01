@@ -28,7 +28,7 @@ export default function ContactPage() {
 
         <div style={{ marginBottom: 40 }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.2em', marginBottom: 8 }}>
-            // CONTACT
+            {"// CONTACT"}
           </div>
           <h1 style={{ fontSize: 28, fontWeight: 'bold', letterSpacing: '0.08em', color: 'var(--accent-green)', margin: '0 0 8px' }}>
             GET IN TOUCH
@@ -208,12 +208,11 @@ export default function ContactPage() {
           borderRadius: 8,
         }}>
           <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.15em', marginBottom: 12 }}>
-            // QUICK LINKS
+            {"// QUICK LINKS"}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {[
-              { href: '/developer', label: 'Developer Program', desc: 'Submit your game for the platform' },
-              { href: '/subscribe', label: 'Gamer Passes', desc: 'Early access, bonus coins, ad-free play' },
+              { href: '/developers/signup', label: 'Developer Program', desc: 'Submit your game for the platform' },
               { href: '/privacy', label: 'Privacy Policy', desc: 'How we handle your data' },
               { href: '/terms', label: 'Terms of Service', desc: 'Rules and responsibilities' },
             ].map(({ href, label, desc }) => (

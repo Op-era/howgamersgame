@@ -1,21 +1,16 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/server'
+import { listActiveGames } from '@/lib/games/list'
 
 /**
  * GET /api/games
  * Returns all active games (public endpoint).
  */
 export async function GET() {
-  const supabase = await createAdminClient()
-  const { data, error } = await supabase
-    .from('games')
-    .select('id, slug, title, description, genre, cover_art_url, cartridge_label_url, sort_order, play_count')
-    .eq('is_active', true)
-    .order('sort_order')
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  try {
+    const games = await listActiveGames()
+    return NextResponse.json({ games })
+  } catch (err) {
+    console.error('[api/games] failed to list games', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'Games are temporarily unavailable' }, { status: 503 })
   }
-
-  return NextResponse.json({ games: data })
 }

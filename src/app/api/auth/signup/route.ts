@@ -82,9 +82,10 @@ export async function POST(req: Request) {
 
   try {
     await sendConfirmationEmail(email, displayName, `${APP_URL()}/auth/verify?token=${token.raw}`)
-  } catch (mailErr: any) {
+  } catch (mailErr: unknown) {
+    const message = mailErr instanceof Error ? mailErr.message : "unknown error"
     return NextResponse.json(
-      { error: "Account created but email failed: " + mailErr.message },
+      { error: "Account created but email failed: " + message },
       { status: 500 }
     )
   }

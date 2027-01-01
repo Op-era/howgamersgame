@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Privacy Policy for HowGamersGame. Learn how we collect, use, and protect your data.',
 }
 
-const LAST_UPDATED = 'June 16, 2025'
+const LAST_UPDATED = 'December 29, 2026'
 
 export default function PrivacyPage() {
   return (
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
         <div style={{ marginBottom: 40 }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.2em', marginBottom: 8 }}>
-            // LEGAL
+            {"// LEGAL"}
           </div>
           <h1 style={{ fontSize: 28, fontWeight: 'bold', letterSpacing: '0.08em', color: 'var(--accent-green)', margin: '0 0 8px' }}>
             PRIVACY POLICY
@@ -73,7 +73,7 @@ You can instruct your browser to refuse all cookies or to indicate when a cookie
           {
             title: '6. DATA SHARING & DISCLOSURE',
             body: `We do not sell, trade, or rent your personal information to third parties. We may share your information with:
-• Service providers who assist us in operating the website (Supabase for database/auth, Stripe for payments, Vercel for hosting)
+• Service providers who assist us in operating the website (Postgres for the database, Stripe for payments, Vercel for hosting, Resend for account email)
 • Law enforcement or government agencies when required by law
 • Successor entities in the event of a merger or acquisition
 
@@ -100,7 +100,7 @@ To exercise any of these rights, please contact us at witprod@gmail.com.`,
           },
           {
             title: '10. SECURITY',
-            body: `We implement reasonable technical and organizational measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. These include HTTPS encryption, secure authentication via Supabase, and access controls. However, no method of transmission over the Internet is 100% secure and we cannot guarantee absolute security.`,
+            body: `We implement reasonable technical and organizational measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. These include HTTPS encryption, secure authentication, and access controls. However, no method of transmission over the Internet is 100% secure and we cannot guarantee absolute security.`,
           },
           {
             title: '11. CHANGES TO THIS POLICY',
