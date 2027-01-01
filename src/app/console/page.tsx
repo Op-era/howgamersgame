@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getSessionUser } from '@/lib/auth/session'
-import { query } from '@/lib/db/pg'
-import type { Game } from '@/types/game'
+import { loadCarouselItems } from '@/lib/games/catalog'
 import ConsoleRoom from '@/components/console/ConsoleRoom'
 import Navigation from '@/components/layout/Navigation'
 
@@ -13,21 +12,13 @@ export default async function ConsolePage() {
     redirect('/')
   }
 
-  let games: Game[] = []
-  try {
-    const r = await query(
-      "SELECT * FROM games WHERE is_active = TRUE ORDER BY sort_order ASC"
-    )
-    games = r.rows as Game[]
-  } catch {
-    games = []
-  }
+  const items = await loadCarouselItems()
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navigation />
       <main style={{ flex: 1 }}>
-        <ConsoleRoom games={games} />
+        <ConsoleRoom items={items} />
       </main>
     </div>
   )
