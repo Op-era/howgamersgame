@@ -6,9 +6,16 @@ import Image from 'next/image'
 import Link from 'next/link'
 import LegalAgreement from '@/components/auth/LegalAgreement'
 import LandingCartridgePicker from '@/components/landing/LandingCartridgePicker'
+import GoogleSignInButton, { GoogleSignInDivider } from '@/components/auth/GoogleSignInButton'
 import type { CarouselItem } from '@/lib/games/fallback'
 
-export default function LandingPage({ items }: { items: CarouselItem[] }) {
+export default function LandingPage({
+  items,
+  googleEnabled = false,
+}: {
+  items: CarouselItem[]
+  googleEnabled?: boolean
+}) {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [callsign, setCallsign] = useState('')
@@ -174,6 +181,13 @@ export default function LandingPage({ items }: { items: CarouselItem[] }) {
         }}>
           {mode === 'signup' ? 'Sign up free to enter the console room' : 'Sign in with your email and password to keep playing'}
         </p>
+
+        {googleEnabled && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 16 }}>
+            <GoogleSignInButton next="/console" />
+            <GoogleSignInDivider />
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
